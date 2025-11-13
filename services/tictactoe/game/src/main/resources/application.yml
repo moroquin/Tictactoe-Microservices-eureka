@@ -1,0 +1,19 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: game-service
+
+
+board:
+  service:
+    url: http://localhost:8082
+
+player:
+  service:
+    url: http://localhost:8084
+
+turn:
+  service:
+    url: http://localhost:8083

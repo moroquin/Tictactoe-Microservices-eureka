@@ -1,0 +1,15 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: turn-service
+
+board:
+  service:
+    url: http://localhost:8082
+
+player:
+  service:
+    url: http://localhost:8084
+
