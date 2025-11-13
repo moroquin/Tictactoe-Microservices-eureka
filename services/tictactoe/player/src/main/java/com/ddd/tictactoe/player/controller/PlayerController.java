@@ -1,5 +1,8 @@
+
 package com.ddd.tictactoe.player.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,6 +23,8 @@ import com.ddd.tictactoe.player.service.PlayerService;
 @RestController
 @RequestMapping("/player")
 public class PlayerController {
+
+    private static final Logger log = LoggerFactory.getLogger(PlayerController.class);
 
     private final PlayerService playerService;
 
@@ -44,18 +49,27 @@ public class PlayerController {
     }
 
     @PostMapping("/set/next/move/{playerId}")
-    public Response setNextMove(@PathVariable("playerId") String playerId, @RequestBody SetCoordinateRequest nextMove) {
+    public Response setNextMove(@PathVariable("playerId") String playerId, 
+                               @RequestBody SetCoordinateRequest nextMove) {
+        log.info("Setting next move for player: {} to position: {},{}", 
+                playerId, nextMove.row(), nextMove.column());
+        
         playerService.setNextMove(playerId, new Coordinate(nextMove.row(), nextMove.column()));
         return new Response(ResponseCodes.OK);
     }
 
     @GetMapping("/get/next/move/{playerId}")
     public NextMoveResponse getNextMove(@PathVariable("playerId") String playerId) {
+        log.info("Getting next move for player: {}", playerId);
+        
         Coordinate coordinate = playerService.getNextMove(playerId);
         if (coordinate == null){
+            log.warn("No move set for player: {}", playerId);
             return new NextMoveResponse(0,0, ResponseCodes.NO_MOVE_SET);
         }
 
+        log.info("Returning move for player: {} - position: {},{}", 
+                playerId, coordinate.getRow(), coordinate.getCol());
         return new NextMoveResponse(coordinate.getRow(), coordinate.getCol(), ResponseCodes.OK);
     }
 

@@ -1,3 +1,4 @@
+
 server:
   port: 8081
 
@@ -8,12 +9,43 @@ spring:
 
 board:
   service:
-    url: http://localhost:8082
+    url: http://board-service:8082
 
 player:
   service:
-    url: http://localhost:8084
+    url: http://player-service:8084
 
 turn:
   service:
-    url: http://localhost:8083
+    url: http://turn-service:8083
+
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      consume: B3,W3C
+      produce: B3,W3C
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4318/v1/traces
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,httptrace
+
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: full
+        
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  level:
+    com.ddd.tictactoe.game.proxy: DEBUG
+    io.opentelemetry: DEBUG
+    io.micrometer.tracing: DEBUG
+    feign: DEBUG

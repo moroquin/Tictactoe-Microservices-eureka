@@ -2,6 +2,8 @@
 package com.ddd.tictactoe.board.service;
 
 import org.springframework.stereotype.Service;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.ddd.tictactoe.board.model.Coordinate;
 import com.ddd.tictactoe.board.model.GameStatus;
@@ -13,6 +15,7 @@ import com.ddd.tictactoe.board.repository.Boards;
 
 @Service
 public class BoardService {
+    private static final Logger log = LoggerFactory.getLogger(BoardService.class);
 
     private final Boards boards;
 
@@ -26,14 +29,23 @@ public class BoardService {
     }
 
     public ResponseCodes makeMove(Mark mark, Coordinate coordinate, String idGame) {
+        log.info("Making move on board for game: {}, mark: {}, coordinate: {},{}", 
+                idGame, mark, coordinate.getRow(), coordinate.getCol());
+        
         Board board = boards.getBoard(idGame);
         if (board == null) {
+            log.warn("Board not found for game: {}", idGame);
             return ResponseCodes.BOARD_NOT_FOUND;
         }
+        
         if (board.board()[coordinate.getRow()][coordinate.getCol()] != Mark.EMPTY) {
+            log.warn("Spot already marked at {},{} for game: {}", 
+                    coordinate.getRow(), coordinate.getCol(), idGame);
             return ResponseCodes.SPOT_ALREADY_MARKED;
         }
+        
         board.board()[coordinate.getRow()][coordinate.getCol()] = mark;
+        log.info("Move successful for game: {}", idGame);
         return ResponseCodes.OK;
     }
 
