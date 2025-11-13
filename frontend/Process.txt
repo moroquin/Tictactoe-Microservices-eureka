@@ -1,0 +1,14 @@
+Please create a react front end for a tictactoe game. 
+
+For this we are using a backend api, And I need two screens, 
+
+the first one is to create a new game, in the GameController-API.md file you have the documentation for the api, please use that to create the front end. 
+is important to select if the player is human or computer, and the name of the player. 
+
+The second screen is to play the game, in this screen the user should be able to see the board, and make a move, or if the player is a computer, the move should be made automatically. 
+For the human, when the user select the psosition, is important to first 5. Set Next Move, in this endpoint we set the move to the player, after that we can call the make move endpoint. If is computer, you only need to call the make move endpoint.
+
+
+after each move, you need to call 2. Get Game Status, to check if the game is over, or if the game continue.
+
+the api is in http:localhost:8080/game , please put the api in an env file.

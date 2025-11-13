@@ -1,0 +1,26 @@
+version: '3.8'
+services:
+  game-service:
+    build:
+      context: ./services/tictactoe/game
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+  board-service:
+    build:
+      context: ./services/tictactoe/board
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+  player-service:
+    build:
+      context: ./services/tictactoe/player
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+  turn-service:
+    build:
+      context: ./services/tictactoe/turn
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"

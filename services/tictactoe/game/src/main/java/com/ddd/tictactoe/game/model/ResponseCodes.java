@@ -1,0 +1,21 @@
+package com.ddd.tictactoe.game.model;
+
+public enum ResponseCodes {
+    OK,
+    ERROR,
+    INVALID_MOVE,
+    SPOT_ALREADY_MARKED,
+    GAME_OVER,
+    GAME_NOT_FOUND,
+    BOARD_NOT_FOUND,
+    PLAYER_NOT_FOUND,
+    PLAYER_NOT_TURN,
+    PLAYER_NOT_IN_GAME,
+    PLAYER_ALREADY_IN_GAME,
+    PLAYER_ALREADY_WON,
+    PLAYER_ALREADY_LOST,
+    PLAYER_ALREADY_DRAW,
+    PLAYER_ALREADY_MOVED,
+    NO_MOVE_SET, 
+    NOT_YOUR_TURN
+}
