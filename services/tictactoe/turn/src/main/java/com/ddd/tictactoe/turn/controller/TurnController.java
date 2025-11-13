@@ -1,5 +1,7 @@
 package com.ddd.tictactoe.turn.controller;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -22,6 +24,8 @@ import com.ddd.tictactoe.turn.service.TurnService;
 @RestController
 @RequestMapping("/turn")
 public class TurnController {
+
+    private static final Logger log = LoggerFactory.getLogger(TurnController.class);
 
     private final TurnService turnService;
     

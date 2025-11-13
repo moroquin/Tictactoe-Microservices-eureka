@@ -11,12 +11,15 @@ import com.ddd.tictactoe.game.service.GameService;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @CrossOrigin(origins = "*")
 @RequestMapping("/game")
 public class GameController {
+
+    private static final Logger log = LoggerFactory.getLogger(GameController.class);
 
     private final GameService gameService;
 

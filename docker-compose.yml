@@ -1,26 +1,59 @@
 version: '3.8'
 services:
+  jaeger:
+    build:
+      context: ./jaeger
+      dockerfile: Dockerfile
+    container_name: jaeger
+    ports:
+      - "4317:4317" # OTLP gRPC receiver
+      - "16686:16686" # Jaeger UI
+      - "4318:4318" # OTLP HTTP receiver
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+      - LOG_LEVEL=debug
+      - SPAN_STORAGE_TYPE=memory
   game-service:
     build:
       context: ./services/tictactoe/game
       dockerfile: Dockerfile
     ports:
       - "8081:8081"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    depends_on:
+      - jaeger
   board-service:
     build:
       context: ./services/tictactoe/board
       dockerfile: Dockerfile
     ports:
       - "8082:8082"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    depends_on:
+      - jaeger
   player-service:
     build:
       context: ./services/tictactoe/player
       dockerfile: Dockerfile
     ports:
       - "8084:8084"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    depends_on:
+      - jaeger
   turn-service:
     build:
       context: ./services/tictactoe/turn
       dockerfile: Dockerfile
     ports:
       - "8083:8083"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+    depends_on:
+      - jaeger
