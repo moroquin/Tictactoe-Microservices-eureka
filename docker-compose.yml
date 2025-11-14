@@ -57,3 +57,11 @@ services:
       - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
     depends_on:
       - jaeger
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: frontend
+    ports:
+      - "80:80"
+    restart: unless-stopped
