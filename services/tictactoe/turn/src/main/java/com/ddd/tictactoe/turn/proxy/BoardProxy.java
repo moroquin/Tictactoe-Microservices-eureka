@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import com.ddd.tictactoe.turn.model.proxy.IsFullResponse;
 import com.ddd.tictactoe.turn.model.proxy.MoveRequest;
 
-@FeignClient(name = "board", url = "${board.service.url}")
+@FeignClient(name = "TICTACTOE-BOARD-SERVICE")
 public interface BoardProxy {
 
     

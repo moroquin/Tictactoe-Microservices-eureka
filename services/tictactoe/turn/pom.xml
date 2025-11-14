@@ -60,6 +60,11 @@
 			<artifactId>feign-micrometer</artifactId>
 			<version>13.1</version>
 		</dependency>
+		<!-- Eureka client 	-->
+		<dependency>
+    		<groupId>org.springframework.cloud</groupId>
+    		<artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+		</dependency>
 	</dependencies>
 
 	<dependencyManagement>

@@ -10,7 +10,7 @@ import com.ddd.tictactoe.game.model.player.PlayerRequest;
 import com.ddd.tictactoe.game.model.player.Response;
 import com.ddd.tictactoe.game.model.player.SetCoordinateRequest;
 
-@FeignClient(name = "player", url = "${player.service.url}")
+@FeignClient(name = "TICTACTOE-PLAYER-SERVICE")
 public interface PlayerProxy {
 
     @PostMapping("/player/create")

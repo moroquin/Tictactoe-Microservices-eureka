@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 
 import com.ddd.tictactoe.turn.model.proxy.NextMoveResponse;
 
-@FeignClient(name = "player", url = "${player.service.url}")
+@FeignClient(name = "TICTACTOE-PLAYER-SERVICE")
 public interface PlayerProxy {
     
     @GetMapping("/player/get/next/move/{playerId}")

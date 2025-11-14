@@ -8,6 +8,7 @@
   <name>tictactoe-micro-services</name>
 
   <modules>
+    <module>services/eureka-server</module>
     <module>services/tictactoe/game</module>
     <module>services/tictactoe/turn</module>
     <module>services/tictactoe/player</module>

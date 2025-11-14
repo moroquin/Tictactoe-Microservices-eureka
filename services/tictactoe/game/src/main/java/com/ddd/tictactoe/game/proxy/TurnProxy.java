@@ -11,7 +11,7 @@ import com.ddd.tictactoe.game.model.turn.NewTurnResponse;
 import com.ddd.tictactoe.game.model.turn.TurnMoveRequest;
 import com.ddd.tictactoe.game.model.turn.TurnMoveResponse;
 
-@FeignClient(name = "turn", url = "${turn.service.url}")
+@FeignClient(name = "TICTACTOE-TURN-SERVICE")
 public interface TurnProxy {
 
     @GetMapping("/turn/new")
