@@ -1,0 +1,551 @@
+{
+	"info": {
+		"_postman_id": "179dbc00-e7f8-4c03-8ed0-95a6f9388f63",
+		"name": "tictactoe",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48064210",
+		"_collection_link": "https://chuletas.postman.co/workspace/Chuletazo~f516cc79-3bde-480e-bce3-d8cd52c38a90/collection/48064210-179dbc00-e7f8-4c03-8ed0-95a6f9388f63?action=share&source=collection_link&creator=48064210"
+	},
+	"item": [
+		{
+			"name": "New Game",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"playerX\": \"Oliver\",\n    \"playerO\": \"Marcos\", \n    \"playerXType\": \"HUMAN\", \n    \"playerOType\": \"HUMAN\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/new",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"new"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "set next move",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"row\": 1, \n    \"column\": 1\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/set/next/move/{{idPlayer}}",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"set",
+						"next",
+						"move",
+						"{{idPlayer}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Move",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"playerId\": \"64c78955-f107-44f2-8859-c19b57b83779\",\n    \"row\": 0, \n    \"column\": 0\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/move/{{idGame}}",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"move",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "All games",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/all",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"all"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Game status",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/status/{{idGame}}",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"status",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "New Board",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"idGame\": \"1233445456\",\n    \"idPlayerX\": \"zxcv.\", \n    \"idPlayerO\": \"lasdfj\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{board-service}}/board/new",
+					"host": [
+						"{{board-service}}"
+					],
+					"path": [
+						"board",
+						"new"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Move",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"row\": 0,\n    \"column\": 0, \n    \"mark\": \"X\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{board-service}}/board/move/{{idGame}}",
+					"host": [
+						"{{board-service}}"
+					],
+					"path": [
+						"board",
+						"move",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Board",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{board-service}}/board/{{idGame}}",
+					"host": [
+						"{{board-service}}"
+					],
+					"path": [
+						"board",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "All boards",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{board-service}}/board/all",
+					"host": [
+						"{{board-service}}"
+					],
+					"path": [
+						"board",
+						"all"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "All turns",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{turn-service}}/turn/all",
+					"host": [
+						"{{turn-service}}"
+					],
+					"path": [
+						"turn",
+						"all"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "boards is full",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{board-service}}/board/full/{{idGame}}",
+					"host": [
+						"{{board-service}}"
+					],
+					"path": [
+						"board",
+						"full",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "player1",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Oliver\",\n    \"playerType\": \"HUMAN\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{player-service}}/player/create",
+					"host": [
+						"{{player-service}}"
+					],
+					"path": [
+						"player",
+						"create"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "player2",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"name\": \"Marcos\",\n    \"playerType\": \"HUMAN\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{player-service}}/player/create",
+					"host": [
+						"{{player-service}}"
+					],
+					"path": [
+						"player",
+						"create"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "All players",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{player-service}}/player/all",
+					"host": [
+						"{{player-service}}"
+					],
+					"path": [
+						"player",
+						"all"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "apiGW",
+			"value": ""
+		},
+		{
+			"key": "game-service",
+			"value": ""
+		},
+		{
+			"key": "board-service",
+			"value": ""
+		},
+		{
+			"key": "player-service",
+			"value": ""
+		},
+		{
+			"key": "idGame",
+			"value": ""
+		},
+		{
+			"key": "turn-service",
+			"value": ""
+		}
+	]
+}
