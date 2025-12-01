@@ -1,6 +1,7 @@
 package com.ddd.tictactoe.game.controller;
 
 import com.ddd.tictactoe.game.model.*;
+import com.ddd.tictactoe.game.model.board.Board;
 import com.ddd.tictactoe.game.model.board.ResponseBoardStatus;
 import com.ddd.tictactoe.game.model.player.Response;
 import com.ddd.tictactoe.game.model.player.SetCoordinateRequest;
@@ -23,13 +24,13 @@ public class GameController {
 
     private final GameService gameService;
 
-    public GameController( GameService gameService) {
+    public GameController(GameService gameService) {
         this.gameService = gameService;
     }
 
     @PostMapping("/new")
     public NewGame newGame(@RequestBody NewGameRequest request) {
-        
+
         return gameService.newGame(request);
     }
 
@@ -38,27 +39,26 @@ public class GameController {
         return gameService.getGameStatus(idGame);
     }
 
-
     @GetMapping("/all")
     public List<Game> getAllGames() {
         return gameService.getAllGames();
     }
 
+    @GetMapping("/board/{idGame}")
+    public Board getBoard(@PathVariable String idGame) {
+        return gameService.getBoard(idGame);
+    }
 
-
-    
     @PostMapping("/move/{idGame}")
     public TurnMoveResponse move(@PathVariable("idGame") String idGame, @RequestBody TurnMoveRequest request) {
-        
+
         return gameService.makeMove(idGame, request);
     }
 
-
-     @PostMapping("/set/next/move/{playerId}")
+    @PostMapping("/set/next/move/{playerId}")
     public Response setNextMove(@PathVariable("playerId") String playerId, @RequestBody SetCoordinateRequest nextMove) {
         Response response = gameService.setNextMove(playerId, nextMove);
         return response;
     }
 
-    
 }

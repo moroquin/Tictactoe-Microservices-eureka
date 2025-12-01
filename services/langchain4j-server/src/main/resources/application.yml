@@ -1,0 +1,52 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: TICTACTOE-AI-SERVICE
+
+ai:
+  openai:
+    apiKey: ${OPENAI_API_KEY}
+    model: ${OPENAI_MODEL}
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+    propagation:
+      consume: B3,W3C
+      produce: B3,W3C
+  otlp:
+    tracing:
+      endpoint: http://jaeger:4318/v1/traces
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,httptrace
+
+feign:
+  client:
+    config:
+      default:
+        loggerLevel: full
+        
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+  level:
+    com.ddd.tictactoe.game.proxy: DEBUG
+    io.opentelemetry: DEBUG
+    io.micrometer.tracing: DEBUG
+    feign: DEBUG
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://eureka-server:8761/eureka/
+    registry-fetch-interval-seconds: 30
+    instance-info-replication-interval-seconds: 30
+    initial-instance-info-replication-interval-seconds: 40
+  instance:
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90

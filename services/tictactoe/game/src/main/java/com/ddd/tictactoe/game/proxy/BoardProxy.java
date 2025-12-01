@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import com.ddd.tictactoe.game.model.board.Board;
 import com.ddd.tictactoe.game.model.board.NewBoardRequest;
 import com.ddd.tictactoe.game.model.board.NewBoardResponse;
 import com.ddd.tictactoe.game.model.board.ResponseBoardStatus;
@@ -18,5 +19,7 @@ public interface BoardProxy {
 
     @GetMapping("/board/status/{idGame}")
     ResponseBoardStatus getBoardStatus(@PathVariable String idGame);
-    
+
+    @GetMapping("/board/{idGame}")
+    Board getBoard(@PathVariable String idGame);
 }

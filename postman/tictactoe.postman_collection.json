@@ -184,6 +184,43 @@
 			"response": []
 		},
 		{
+			"name": "Game board",
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{game-service}}/game/board/{{idGame}}",
+					"host": [
+						"{{game-service}}"
+					],
+					"path": [
+						"game",
+						"board",
+						"{{idGame}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
 			"name": "New Board",
 			"request": {
 				"method": "POST",
@@ -496,6 +533,74 @@
 				}
 			},
 			"response": []
+		},
+		{
+			"name": "AI get turn",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"player\": \"O\",\n     \"board\": [\n        [\n            \"X\",\n            \"EMPTY\",\n            \"X\"\n        ],\n        [\n            \"EMPTY\",\n            \"O\",\n            \"EMPTY\"\n        ],\n        [\n            \"EMPTY\",\n            \"EMPTY\",\n            \"EMPTY\"\n        ]\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ai-service}}/api/ai/next-move",
+					"host": [
+						"{{ai-service}}"
+					],
+					"path": [
+						"api",
+						"ai",
+						"next-move"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "AI get dumb move",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"player\": \"X\",\n     \"board\": [\n        [\n            \"EMPTY\",\n            \"EMPTY\",\n            \"O\"\n        ],\n        [\n            \"X\",\n            \"EMPTY\",\n            \"EMPTY\"\n        ],\n        [\n            \"EMPTY\",\n            \"EMPTY\",\n            \"X\"\n        ]\n    ]\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{ai-service}}/api/ai/next-dumb-move",
+					"host": [
+						"{{ai-service}}"
+					],
+					"path": [
+						"api",
+						"ai",
+						"next-dumb-move"
+					]
+				}
+			},
+			"response": []
 		}
 	],
 	"event": [
@@ -545,6 +650,10 @@
 		},
 		{
 			"key": "turn-service",
+			"value": ""
+		},
+		{
+			"key": "ai-service",
 			"value": ""
 		}
 	]

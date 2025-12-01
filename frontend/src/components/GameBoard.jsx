@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { getGameStatus, makeMove, setNextMove } from '../services/gameApi';
+import { getGameStatus, makeMove, setNextMove, getBoardState } from '../services/gameApi';
 import './GameBoard.css';
 
 const GameBoard = ({ game, onNewGame }) => {
@@ -12,18 +12,58 @@ const GameBoard = ({ game, onNewGame }) => {
   const [lastResponse, setLastResponse] = useState(null);
 
   useEffect(() => {
-    checkGameStatus();
+    // Fetch initial board state and game status
+    const initializeGame = async () => {
+      await fetchBoardState();
+      await checkGameStatus();
+    };
+    initializeGame();
   }, []);
 
-  useEffect(() => {
-    // If current player is computer, make automatic move
-    if (gameStatus === 'IN_PROGRESS' && !isProcessing) {
-      const currentPlayerData = currentPlayer === 'X' ? game.playerX : game.playerO;
-      if (currentPlayerData.type === 'COMPUTER') {
-        setTimeout(() => makeComputerMove(), 1000);
+  const fetchBoardState = async () => {
+    try {
+      const request = { endpoint: `GET /game/board/${game.id}`, gameId: game.id };
+      setLastRequest(request);
+
+      const boardData = await getBoardState(game.id);
+      setLastResponse(boardData);
+
+      console.log('Board data received:', boardData);
+      console.log('Board array:', boardData.board);
+
+      // Convert Mark[][] to our board format
+      // Mark can be X, O, EMPTY, null, or other values
+      if (boardData.board) {
+        const newBoard = [];
+        for (let row = 0; row < 3; row++) {
+          for (let col = 0; col < 3; col++) {
+            const mark = boardData.board[row][col];
+            console.log(`Position [${row}][${col}] = "${mark}" (type: ${typeof mark})`);
+
+            // Handle different possible values
+            if (mark === 'X' || mark === 'x') {
+              newBoard.push('X');
+            } else if (mark === 'O' || mark === 'o') {
+              newBoard.push('O');
+            } else if (mark === 'EMPTY' || mark === null || mark === '' || mark === undefined) {
+              newBoard.push(null);
+            } else {
+              // Unknown value - log it and treat as empty
+              console.warn(`Unknown mark value: "${mark}"`);
+              newBoard.push(null);
+            }
+          }
+        }
+        console.log('Board updated from backend:', newBoard);
+        setBoard(newBoard);
+      } else {
+        console.error('No board data in response!');
       }
+    } catch (error) {
+      console.error('Error fetching board state:', error);
+      setLastResponse({ error: error.message });
     }
-  }, [currentPlayer, gameStatus, isProcessing]);
+  };
 
   const checkGameStatus = async () => {
     try {
@@ -67,22 +107,11 @@ const GameBoard = ({ game, onNewGame }) => {
   const makeComputerMove = async () => {
     setIsProcessing(true);
     try {
-      // Find all empty spots
-      const emptyIndices = board
-        .map((cell, index) => (cell === null ? index : null))
-        .filter(index => index !== null);
+      // Computer always sends row: 0, column: 0
+      const row = 0;
+      const column = 0;
 
-      if (emptyIndices.length === 0) {
-        setIsProcessing(false);
-        return;
-      }
-
-      // Pick a random empty spot
-      const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-      const row = Math.floor(randomIndex / 3);
-      const column = randomIndex % 3;
-
-      console.log(`Computer choosing position: row ${row}, column ${column}`);
+      console.log(`Computer making move with row: ${row}, column: ${column}`);
       await handleMove(row, column);
     } catch (error) {
       console.error('Error making computer move:', error);
@@ -161,12 +190,8 @@ const GameBoard = ({ game, onNewGame }) => {
       console.log('Move response:', moveResponse);
 
       if (moveResponse.responseCode === 'OK') {
-        // Update board locally
-        const newBoard = [...board];
-        const index = row * 3 + column;
-        newBoard[index] = currentPlayer;
-        setBoard(newBoard);
-        console.log('Board updated:', newBoard);
+        // Fetch the actual board state from backend
+        await fetchBoardState();
 
         // Switch player
         const nextPlayer = currentPlayer === 'X' ? 'O' : 'X';
@@ -201,6 +226,20 @@ const GameBoard = ({ game, onNewGame }) => {
     );
   };
 
+  // Debug: Check if button should show
+  const currentPlayerData = currentPlayer === 'X' ? game.playerX : game.playerO;
+  const isComputerTurn = currentPlayerData.type === 'COMPUTER';
+  const shouldShowButton = gameStatus === 'IN_PROGRESS' && isComputerTurn;
+
+  console.log('Button visibility check:', {
+    gameStatus,
+    currentPlayer,
+    currentPlayerType: currentPlayerData.type,
+    isComputerTurn,
+    shouldShowButton,
+    isProcessing
+  });
+
   return (
     <div className="game-board">
       <h1>Tic-Tac-Toe</h1>
@@ -219,6 +258,22 @@ const GameBoard = ({ game, onNewGame }) => {
       <div className="board">
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map(renderCell)}
       </div>
+
+      {/* Debug: Show current board state */}
+      <div style={{ marginTop: '10px', padding: '10px', background: '#f0f0f0', fontSize: '12px' }}>
+        <strong>Board State:</strong> [{board.map((cell, i) => `${i}:${cell || 'null'}`).join(', ')}]
+      </div>
+
+      {/* Show Computer Turn button when it's computer's turn */}
+      {shouldShowButton && (
+        <button
+          className="computer-turn-button"
+          onClick={makeComputerMove}
+          disabled={isProcessing}
+        >
+          {isProcessing ? 'Processing...' : 'Computer Turn'}
+        </button>
+      )}
 
       {(gameStatus === 'X_WON' || gameStatus === 'O_WON' || gameStatus === 'DRAW') && (
         <button className="new-game-button" onClick={onNewGame}>

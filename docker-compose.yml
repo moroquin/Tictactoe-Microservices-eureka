@@ -55,6 +55,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_APPLICATION_NAME=TICTACTOE-BOARD-SERVICE
     depends_on:
+      - game-service
       - jaeger
       - eureka-server
   player-service:
@@ -69,6 +70,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_APPLICATION_NAME=TICTACTOE-PLAYER-SERVICE
     depends_on:
+      - game-service
       - jaeger
       - eureka-server
   turn-service:
@@ -83,6 +85,7 @@ services:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
       - SPRING_APPLICATION_NAME=TICTACTOE-TURN-SERVICE
     depends_on:
+      - game-service
       - jaeger
       - eureka-server
   frontend:
@@ -93,3 +96,19 @@ services:
     ports:
       - "80:80"
     restart: unless-stopped
+  langchain4j-server:
+    build:
+      context: ./services/langchain4j-server
+      dockerfile: Dockerfile
+    ports:
+      - "8085:8085"
+    environment:
+      - OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318/v1/traces
+      - OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://eureka-server:8761/eureka/
+      - SPRING_APPLICATION_NAME=TICTACTOE-AI-SERVICE
+      - OPENAI_API_KEY=${OPENAI_API_KEY_SECRET}
+      - OPENAI_MODEL=gpt-4o
+    depends_on:
+      - jaeger
+      - eureka-server

@@ -19,11 +19,11 @@ import com.ddd.tictactoe.turn.repository.Turns;
 @Service
 public class TurnService {
     private static final Logger log = LoggerFactory.getLogger(TurnService.class);
-    
+
     private final Turns turns;
     private final PlayerProxy playerProxy;
     private final BoardProxy boardProxy;
-    
+
     public TurnService(Turns turns, PlayerProxy playerProxy, BoardProxy boardProxy) {
         this.turns = turns;
         this.playerProxy = playerProxy;
@@ -39,35 +39,34 @@ public class TurnService {
     }
 
     public ResponseCodes makeMove(String gameId, String playerId, Coordinate coordinate) {
-        log.info("Making move for game: {}, player: {}, coordinate: {},{}", 
+        log.info("Making move for game: {}, player: {}, coordinate: {},{}",
                 gameId, playerId, coordinate.getRow(), coordinate.getCol());
-        
-        if (!turns.isTurnValid(gameId, playerId)){
+
+        if (!turns.isTurnValid(gameId, playerId)) {
             log.warn("Invalid turn for game: {}, player: {}", gameId, playerId);
             return ResponseCodes.NOT_YOUR_TURN;
         }
-        
-        NextMoveResponse nextMoveResponse = playerProxy.getNextMove(playerId);
+        Mark mark = turns.getPlayerMark(playerId, gameId);
+        NextMoveResponse nextMoveResponse = playerProxy.getNextMove(playerId, gameId, mark.toString());
         if (nextMoveResponse.responseCode() != ResponseCodes.OK) {
-            log.warn("Failed to get next move for player: {}, response: {}", 
+            log.warn("Failed to get next move for player: {}, response: {}",
                     playerId, nextMoveResponse.responseCode());
             return nextMoveResponse.responseCode();
         }
 
-        Mark mark = turns.getPlayerMark(playerId, gameId);
         log.info("Player {} has mark: {}", playerId, mark);
-        
+
         MoveResponse response = boardProxy.move(gameId, new MoveRequest(
                 nextMoveResponse.row(), nextMoveResponse.column(), mark));
-        
+
         ResponseCodes responseCode = ResponseCodes.valueOf(response.responseCode());
         log.info("Board move response: {}", responseCode);
-        
+
         return responseCode;
     }
 
     public Iterable<Turn> getAllTurns() {
         return turns.getAll();
-        
+
     }
 }

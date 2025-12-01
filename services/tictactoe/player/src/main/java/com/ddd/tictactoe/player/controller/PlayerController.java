@@ -49,29 +49,29 @@ public class PlayerController {
     }
 
     @PostMapping("/set/next/move/{playerId}")
-    public Response setNextMove(@PathVariable("playerId") String playerId, 
-                               @RequestBody SetCoordinateRequest nextMove) {
-        log.info("Setting next move for player: {} to position: {},{}", 
+    public Response setNextMove(@PathVariable("playerId") String playerId,
+            @RequestBody SetCoordinateRequest nextMove) {
+        log.info("Setting next move for player: {} to position: {},{}",
                 playerId, nextMove.row(), nextMove.column());
-        
+
         playerService.setNextMove(playerId, new Coordinate(nextMove.row(), nextMove.column()));
         return new Response(ResponseCodes.OK);
     }
 
-    @GetMapping("/get/next/move/{playerId}")
-    public NextMoveResponse getNextMove(@PathVariable("playerId") String playerId) {
+    @GetMapping("/get/next/move/{playerId}/{gameId}/{mark}")
+    public NextMoveResponse getNextMove(@PathVariable("playerId") String playerId,
+            @PathVariable("gameId") String gameId, @PathVariable("mark") String mark) {
         log.info("Getting next move for player: {}", playerId);
-        
-        Coordinate coordinate = playerService.getNextMove(playerId);
-        if (coordinate == null){
+
+        Coordinate coordinate = playerService.getNextMove(playerId, gameId, mark);
+        if (coordinate == null) {
             log.warn("No move set for player: {}", playerId);
-            return new NextMoveResponse(0,0, ResponseCodes.NO_MOVE_SET);
+            return new NextMoveResponse(0, 0, ResponseCodes.NO_MOVE_SET);
         }
 
-        log.info("Returning move for player: {} - position: {},{}", 
+        log.info("Returning move for player: {} - position: {},{}",
                 playerId, coordinate.getRow(), coordinate.getCol());
         return new NextMoveResponse(coordinate.getRow(), coordinate.getCol(), ResponseCodes.OK);
     }
 
-    
 }

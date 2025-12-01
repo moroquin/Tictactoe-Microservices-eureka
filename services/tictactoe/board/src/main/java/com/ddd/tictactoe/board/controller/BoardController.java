@@ -43,15 +43,17 @@ public class BoardController {
 
     @PostMapping("/move/{idGame}")
     public ResponseEntity<MoveResponse> move(
-        @PathVariable String idGame,
-        @RequestBody MoveRequest request) {
+            @PathVariable String idGame,
+            @RequestBody MoveRequest request) {
 
-        ResponseCodes response = boardService.makeMove(Mark.valueOf(request.mark()), new Coordinate(request.row(), request.col()), idGame);
+        ResponseCodes response = boardService.makeMove(Mark.valueOf(request.mark()),
+                new Coordinate(request.row(), request.col()), idGame);
         if (response != ResponseCodes.OK) {
-            return ResponseEntity.status(HttpStatus.CONFLICT).body(new MoveResponse(response.toString(), "Error making move"));
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new MoveResponse(response.toString(), "Error making move"));
         }
         return ResponseEntity.status(HttpStatus.OK).body(new MoveResponse(response.toString(), "Move made"));
-        
+
     }
 
     @GetMapping("/{idGame}")
@@ -76,12 +78,9 @@ public class BoardController {
         return new ResponseBoardStatus(boardService.getGameStatus(idGame));
     }
 
-    
-
     @GetMapping("/all")
-    public Iterable<Board>  getAllBoards() {
+    public Iterable<Board> getAllBoards() {
         return boardService.getAllBoards();
     }
-    
 
 }

@@ -112,6 +112,35 @@ export const makeMove = async (gameId, moveData) => {
 };
 
 /**
+ * Get board state
+ * @param {string} gameId - The game ID
+ * @returns {Promise<Object>} Board object with id, idGame, idPlayerX, idPlayerO, and board (Mark[][])
+ */
+export const getBoardState = async (gameId) => {
+  try {
+    const url = `${API_BASE_URL}/board/${gameId}`;
+    console.log("Getting board state for game:", gameId);
+    console.log("Board API URL:", url);
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error("Failed to get board state:", errorText);
+      throw new Error(`Failed to get board state: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log("Board state response:", data);
+    console.log("Board array from response:", data.board);
+    return data;
+  } catch (error) {
+    console.error("Error in getBoardState:", error);
+    throw error;
+  }
+};
+
+/**
  * Set next move for a player
  * @param {string} playerId - The player ID
  * @param {Object} moveData - Move coordinates

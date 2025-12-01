@@ -8,8 +8,9 @@ import com.ddd.tictactoe.turn.model.proxy.NextMoveResponse;
 
 @FeignClient(name = "TICTACTOE-PLAYER-SERVICE")
 public interface PlayerProxy {
-    
-    @GetMapping("/player/get/next/move/{playerId}")
-    NextMoveResponse getNextMove(@PathVariable("playerId") String playerId);
-    
+
+    @GetMapping("/player/get/next/move/{playerId}/{gameId}/{mark}")
+    NextMoveResponse getNextMove(@PathVariable("playerId") String playerId, @PathVariable("gameId") String gameId,
+            @PathVariable("mark") String mark);
+
 }
