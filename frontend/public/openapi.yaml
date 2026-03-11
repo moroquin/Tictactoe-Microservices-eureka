@@ -1,0 +1,539 @@
+openapi: 3.0.3
+info:
+  title: TicTacToe Game Service API
+  description: |
+    REST API for the TicTacToe Game Service. This service orchestrates all game operations
+    including game creation, move management, and board state retrieval.
+
+    The base URL is configured via the `VITE_API_BASE_URL` environment variable in the frontend.
+    Default game service runs on `http://localhost:8081/game`.
+
+    ## Game Flow
+    1. **Create a game** — POST `/game/new` with two player names and types (HUMAN or COMPUTER)
+    2. **Make moves** — POST `/game/move/{gameId}` with the player ID and board coordinates
+    3. **Poll status** — GET `/game/status/{gameId}` to check if the game is over
+    4. **Get board** — GET `/game/board/{gameId}` to render the current board state
+
+    ## Player Types
+    - `HUMAN` — A human player selects moves via the UI
+    - `COMPUTER` — An AI player; the backend AI service (LangChain4j) computes the move
+      and sets it via POST `/game/set/next/move/{playerId}` before the move is registered
+
+  version: 1.0.0
+  contact:
+    name: TicTacToe Microservices
+
+servers:
+  - url: http://localhost:8081/game
+    description: Local Game Service (default)
+
+tags:
+  - name: Games
+    description: Create and manage TicTacToe games
+  - name: Moves
+    description: Make moves and set computer player moves
+  - name: Board
+    description: Retrieve board state
+  - name: Status
+    description: Retrieve game status and listings
+
+paths:
+  /new:
+    post:
+      tags:
+        - Games
+      summary: Create a new game
+      description: |
+        Creates a new TicTacToe game. Two players are created internally (Player X and Player O).
+        Each player can be either HUMAN or COMPUTER.
+        Returns the new game ID and full player objects for both players.
+      operationId: createGame
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewGameRequest'
+            examples:
+              human_vs_human:
+                summary: Human vs Human
+                value:
+                  playerX: "Alice"
+                  playerO: "Bob"
+                  playerXType: "HUMAN"
+                  playerOType: "HUMAN"
+              human_vs_computer:
+                summary: Human vs Computer
+                value:
+                  playerX: "Alice"
+                  playerO: "AI Bot"
+                  playerXType: "HUMAN"
+                  playerOType: "COMPUTER"
+      responses:
+        '200':
+          description: Game created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NewGame'
+              example:
+                id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                playerX:
+                  id: "p1-uuid"
+                  name: "Alice"
+                  type: "HUMAN"
+                  nextMove: null
+                  isNextMoveSet: false
+                playerO:
+                  id: "p2-uuid"
+                  name: "Bob"
+                  type: "HUMAN"
+                  nextMove: null
+                  isNextMoveSet: false
+
+  /status/{gameId}:
+    get:
+      tags:
+        - Status
+      summary: Get game status
+      description: |
+        Returns the current status of the game. Poll this endpoint to check if a game
+        is still in progress or has ended (win or draw).
+      operationId: getGameStatus
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      responses:
+        '200':
+          description: Current game status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResponseBoardStatus'
+              examples:
+                in_progress:
+                  summary: Game in progress
+                  value:
+                    gameStatus: "IN_PROGRESS"
+                x_won:
+                  summary: Player X won
+                  value:
+                    gameStatus: "X_WON"
+                draw:
+                  summary: Draw
+                  value:
+                    gameStatus: "DRAW"
+
+  /all:
+    get:
+      tags:
+        - Status
+      summary: Get all games
+      description: Returns a list of all games ever created, including their status and player IDs.
+      operationId: getAllGames
+      responses:
+        '200':
+          description: List of all games
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Game'
+              example:
+                - id: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                  playerX: "p1-uuid"
+                  playerO: "p2-uuid"
+                  status: "X_WON"
+                  boardId: "board-uuid"
+                  turnId: "turn-uuid"
+
+  /board/{gameId}:
+    get:
+      tags:
+        - Board
+      summary: Get board state
+      description: |
+        Returns the full board object for a given game, including the 3x3 grid of marks.
+        Each cell contains `X`, `O`, or `EMPTY`.
+      operationId: getBoardState
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      responses:
+        '200':
+          description: Current board state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+              example:
+                id: "board-uuid"
+                idGame: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+                idPlayerX: "p1-uuid"
+                idPlayerO: "p2-uuid"
+                board:
+                  - ["X", "EMPTY", "O"]
+                  - ["EMPTY", "X", "EMPTY"]
+                  - ["O", "EMPTY", "X"]
+
+  /move/{gameId}:
+    post:
+      tags:
+        - Moves
+      summary: Make a move
+      description: |
+        Registers a move for the given player at the specified board position.
+        Row and column are zero-based (0–2). The service validates that it is the
+        player's turn and that the cell is not already occupied.
+      operationId: makeMove
+      parameters:
+        - $ref: '#/components/parameters/GameId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TurnMoveRequest'
+            example:
+              playerId: "p1-uuid"
+              row: 1
+              column: 1
+      responses:
+        '200':
+          description: Move accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnMoveResponse'
+              examples:
+                success:
+                  summary: Move successful
+                  value:
+                    responseCode: "OK"
+                    message: "OK"
+                not_your_turn:
+                  summary: Not player's turn
+                  value:
+                    responseCode: "NOT_YOUR_TURN"
+                    message: "ERROR"
+                spot_taken:
+                  summary: Cell already occupied
+                  value:
+                    responseCode: "SPOT_ALREADY_MARKED"
+                    message: "ERROR"
+
+  /set/next/move/{playerId}:
+    post:
+      tags:
+        - Moves
+      summary: Set next move for a computer player
+      description: |
+        Used by the AI/computer player flow. The LangChain4j AI service calls this endpoint
+        to pre-register the next move for a COMPUTER player before the move is executed.
+        The frontend calls `makeMove` immediately after to actually register the turn.
+      operationId: setNextMove
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          description: The ID of the computer player whose next move is being set
+          schema:
+            type: string
+            example: "p2-uuid"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetCoordinateRequest'
+            example:
+              row: 0
+              column: 2
+      responses:
+        '200':
+          description: Next move registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Response'
+              example:
+                responseCode: "OK"
+
+components:
+  parameters:
+    GameId:
+      name: gameId
+      in: path
+      required: true
+      description: The unique identifier of the game
+      schema:
+        type: string
+        example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+
+  schemas:
+    # ── Enums ──────────────────────────────────────────────────────────────────
+
+    PlayerType:
+      type: string
+      enum:
+        - HUMAN
+        - COMPUTER
+      description: |
+        - `HUMAN` — A human player interacting via the UI
+        - `COMPUTER` — An AI-controlled player
+
+    GameStatus:
+      type: string
+      enum:
+        - CREATED
+        - IN_PROGRESS
+        - X_WON
+        - O_WON
+        - DRAW
+      description: |
+        Current state of the game:
+        - `CREATED` — Game created, not yet started
+        - `IN_PROGRESS` — Game is ongoing
+        - `X_WON` — Player X has won
+        - `O_WON` — Player O has won
+        - `DRAW` — Board is full with no winner
+
+    Mark:
+      type: string
+      enum:
+        - X
+        - O
+        - EMPTY
+      description: The value of a cell on the board
+
+    ResponseCode:
+      type: string
+      enum:
+        - OK
+        - ERROR
+        - INVALID_MOVE
+        - SPOT_ALREADY_MARKED
+        - GAME_OVER
+        - GAME_NOT_FOUND
+        - BOARD_NOT_FOUND
+        - PLAYER_NOT_FOUND
+        - PLAYER_NOT_TURN
+        - PLAYER_NOT_IN_GAME
+        - PLAYER_ALREADY_IN_GAME
+        - PLAYER_ALREADY_WON
+        - PLAYER_ALREADY_LOST
+        - PLAYER_ALREADY_DRAW
+        - PLAYER_ALREADY_MOVED
+        - NO_MOVE_SET
+        - NOT_YOUR_TURN
+      description: Standardized response codes returned by all service operations
+
+    # ── Sub-objects ────────────────────────────────────────────────────────────
+
+    Coordinate:
+      type: object
+      description: A board position using zero-based row and column indices
+      properties:
+        row:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Row index (0 = top, 2 = bottom)
+          example: 1
+        col:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Column index (0 = left, 2 = right)
+          example: 2
+
+    Player:
+      type: object
+      description: A player in the game
+      properties:
+        id:
+          type: string
+          description: Unique player identifier (UUID)
+          example: "p1-uuid"
+        name:
+          type: string
+          description: Display name of the player
+          example: "Alice"
+        type:
+          $ref: '#/components/schemas/PlayerType'
+        nextMove:
+          allOf:
+            - $ref: '#/components/schemas/Coordinate'
+          nullable: true
+          description: Pre-registered next move (used for COMPUTER players). Null if not set.
+        isNextMoveSet:
+          type: boolean
+          description: Whether a next move has been pre-registered for this player
+          example: false
+
+    # ── Requests ───────────────────────────────────────────────────────────────
+
+    NewGameRequest:
+      type: object
+      required:
+        - playerX
+        - playerO
+        - playerXType
+        - playerOType
+      description: Payload to create a new TicTacToe game
+      properties:
+        playerX:
+          type: string
+          description: Display name for Player X (plays first)
+          example: "Alice"
+        playerO:
+          type: string
+          description: Display name for Player O
+          example: "Bob"
+        playerXType:
+          $ref: '#/components/schemas/PlayerType'
+        playerOType:
+          $ref: '#/components/schemas/PlayerType'
+
+    TurnMoveRequest:
+      type: object
+      required:
+        - playerId
+        - row
+        - column
+      description: Payload to register a move on the board
+      properties:
+        playerId:
+          type: string
+          description: ID of the player making the move
+          example: "p1-uuid"
+        row:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Target row (0 = top row, 2 = bottom row)
+          example: 1
+        column:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Target column (0 = left, 2 = right)
+          example: 1
+
+    SetCoordinateRequest:
+      type: object
+      required:
+        - row
+        - column
+      description: Coordinates for pre-registering a computer player's next move
+      properties:
+        row:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Target row (0 = top row, 2 = bottom row)
+          example: 0
+        column:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: Target column (0 = left, 2 = right)
+          example: 2
+
+    # ── Responses ──────────────────────────────────────────────────────────────
+
+    NewGame:
+      type: object
+      description: Response returned after a game is successfully created
+      properties:
+        id:
+          type: string
+          description: Unique identifier of the newly created game (UUID)
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        playerX:
+          $ref: '#/components/schemas/Player'
+        playerO:
+          $ref: '#/components/schemas/Player'
+
+    Game:
+      type: object
+      description: Summary of a game (used in list responses)
+      properties:
+        id:
+          type: string
+          description: Unique game identifier (UUID)
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        playerX:
+          type: string
+          description: ID of Player X
+          example: "p1-uuid"
+        playerO:
+          type: string
+          description: ID of Player O
+          example: "p2-uuid"
+        status:
+          $ref: '#/components/schemas/GameStatus'
+        boardId:
+          type: string
+          description: ID of the associated board
+          example: "board-uuid"
+        turnId:
+          type: string
+          description: ID of the associated turn tracker
+          example: "turn-uuid"
+
+    Board:
+      type: object
+      description: Full board state for a game
+      properties:
+        id:
+          type: string
+          description: Unique board identifier (UUID)
+          example: "board-uuid"
+        idGame:
+          type: string
+          description: ID of the game this board belongs to
+          example: "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+        idPlayerX:
+          type: string
+          description: ID of Player X
+          example: "p1-uuid"
+        idPlayerO:
+          type: string
+          description: ID of Player O
+          example: "p2-uuid"
+        board:
+          type: array
+          description: 3x3 grid representing the board. Each element is an array of 3 Marks.
+          items:
+            type: array
+            items:
+              $ref: '#/components/schemas/Mark'
+          example:
+            - ["X", "EMPTY", "O"]
+            - ["EMPTY", "X", "EMPTY"]
+            - ["O", "EMPTY", "X"]
+
+    ResponseBoardStatus:
+      type: object
+      description: Current status of the game
+      properties:
+        gameStatus:
+          $ref: '#/components/schemas/GameStatus'
+
+    TurnMoveResponse:
+      type: object
+      description: Result of attempting to make a move
+      properties:
+        responseCode:
+          $ref: '#/components/schemas/ResponseCode'
+        message:
+          type: string
+          description: Human-readable result message
+          example: "OK"
+
+    Response:
+      type: object
+      description: Generic response with a result code
+      properties:
+        responseCode:
+          $ref: '#/components/schemas/ResponseCode'
